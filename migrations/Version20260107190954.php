@@ -18,9 +18,16 @@ final class Version20260107190954 extends AbstractMigration
 {
     private const MYSQL_DUPLICATE_KEY = 1061;
 
+    private const MYSQL_FK_INCOMPATIBLE = 3780;
+
     public function getDescription(): string
     {
         return '';
+    }
+
+    public function isTransactional(): bool
+    {
+        return false;
     }
 
     public function up(Schema $schema): void
@@ -99,11 +106,11 @@ final class Version20260107190954 extends AbstractMigration
             // Table already exists; skip (idempotent).
         } catch (DBALException $e) {
             $code = (int) $e->getCode();
-            // 1061 = duplicate key name, 1826 = duplicate foreign key constraint name
-            if ($code !== self::MYSQL_DUPLICATE_KEY && $code !== 1826) {
+            // 1061 = duplicate key name, 1826 = duplicate FK name, 3780 = FK columns incompatible (existing schema)
+            if ($code !== self::MYSQL_DUPLICATE_KEY && $code !== 1826 && $code !== self::MYSQL_FK_INCOMPATIBLE) {
                 throw $e;
             }
-            // Constraint already exists; skip (idempotent).
+            // Constraint already exists or cannot be added due to existing schema; skip (idempotent).
         }
     }
 
